@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sinergias Earth - Impacto Sostenible</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --success-green: #10B981;
+            --info-blue: #3B82F6;
+            --dark-bg: #0F172A;
+        }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: #F8FAFC;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .navbar {
+            background-color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .hero-section {
+            background: linear-gradient(to right, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.7) 50%, rgba(15, 23, 42, 0.3) 100%), url('https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            color: white;
+            padding: 140px 0;
+            position: relative;
+        }
+        .hero-section::before {
+            display: none;
+        }
+        .btn-success-custom {
+            background-color: var(--success-green);
+            border: none;
+            padding: 12px 30px;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: transform 0.2s;
+        }
+        .btn-success-custom:hover {
+            background-color: #059669;
+            transform: translateY(-2px);
+            color: white;
+        }
+        .btn-outline-light-custom {
+            border: 2px solid rgba(255,255,255,0.2);
+            padding: 12px 30px;
+            font-weight: bold;
+            border-radius: 8px;
+            color: white;
+            transition: all 0.2s;
+        }
+        .btn-outline-light-custom:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--info-blue);
+        }
+        .stat-card h2 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--info-blue);
+            margin-bottom: 10px;
+        }
+        .footer {
+            margin-top: auto;
+            background-color: white;
+            padding: 30px 0;
+            border-top: 1px solid #E2E8F0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navegación Pública -->
+    <nav class="navbar navbar-expand-lg py-3 sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <img src="/static/images/LogoSinergias.png" alt="Sinergias Earth Logo" height="80">
+            </a>
+            <div class="d-flex">
+                <a href="https://sinergias.cl" target="_blank" class="btn btn-outline-secondary fw-bold me-2">
+                    <i class="fa-solid fa-link me-1"></i> ¿Deseas participar?
+                </a>
+                <a href="/login" class="btn btn-success-custom">
+                    Ingresar al Dashboard <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cabecera Hero -->
+    <header class="hero-section">
+        <div class="container position-relative" style="z-index: 1;">
+            <div class="row">
+                <div class="col-lg-7 text-start">
+                    <span class="badge bg-success bg-opacity-25 text-success mb-3 py-2 px-3 fs-6 rounded-pill border border-success">Sinergias Earth ODS</span>
+                    <h1 class="display-3 fw-bold mb-4">¿DESARROLLO<br>SOSTENIBLE?</h1>
+                    <p class="lead mb-5 opacity-90 fs-4">
+                        Plataforma centralizada para la gestión, seguimiento y auditoría forense de proyectos orientados a los Objetivos de Desarrollo Sostenible (ODS).
+                    </p>
+                    <div class="d-flex justify-content-start gap-3 flex-wrap">
+                        <a href="#stats" class="btn btn-success-custom fs-5 shadow-sm">
+                            Ver Impacto Público <i class="fa-solid fa-arrow-down ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sección de Estadísticas (Públicas) -->
+    <section id="stats" class="py-5">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <h3 class="fw-bold">Nuestro Impacto Consolidado</h3>
+                <p class="text-muted">Métricas transparentes sobre el esfuerzo continuo en los territorios.</p>
+            </div>
+            <div class="row g-4 justify-content-center">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <i class="fa-solid fa-list-check text-muted fs-1 mb-3"></i>
+                        <h2>{{ proyectos_activos }}</h2>
+                        <h6 class="text-uppercase fw-bold text-muted mb-0">Programas Activos</h6>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card" style="border-top-color: var(--success-green);">
+                        <i class="fa-solid fa-bullseye text-muted fs-1 mb-3"></i>
+                        <h2 style="color: var(--success-green);">{{ ods_impactados }}</h2>
+                        <h6 class="text-uppercase fw-bold text-muted mb-0">ODS Diferentes Impactados</h6>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card" style="border-top-color: #F59E0B;">
+                        <i class="fa-solid fa-earth-americas text-muted fs-1 mb-3"></i>
+                        <h2 style="color: #F59E0B;">3</h2>
+                        <h6 class="text-uppercase fw-bold text-muted mb-0">Ejes de Acción Abordados</h6>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gráficos Públicos -->
+            <div class="row mt-5">
+                <div class="col-md-12 mb-4 text-center">
+                    <h3 class="fw-bold">Visualización Dinámica de Esfuerzos</h3>
+                    <p class="text-muted">Proporciones de impacto basadas en los datos en tiempo real de nuestra red.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4 border-0 shadow-sm" style="border-radius: 15px;">
+                        <h6 class="fw-bold mb-3 text-center text-muted small text-uppercase"><i class="fa-solid fa-chart-pie me-2"></i>Eje de Acción Estratégico</h6>
+                        <div style="position: relative; height:240px; width:100%;">
+                            <canvas id="chartEje"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4 border-0 shadow-sm" style="border-radius: 15px;">
+                        <h6 class="fw-bold mb-3 text-center text-muted small text-uppercase"><i class="fa-solid fa-chart-pie me-2"></i>Distribución de Impacto</h6>
+                        <div style="position: relative; height:240px; width:100%;">
+                            <canvas id="chartImpacto"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 p-4 border-0 shadow-sm" style="border-radius: 15px;">
+                        <h6 class="fw-bold mb-3 text-center text-muted small text-uppercase"><i class="fa-solid fa-chart-column me-2"></i>Programas por ODS</h6>
+                        <div style="position: relative; height:240px; width:100%;">
+                            <canvas id="chartOds"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proyectos Públicos Recientes -->
+            <div class="row mt-5 pt-4">
+                <div class="col-12 text-center mb-5">
+                    <h3 class="fw-bold">Proyectos Recientes Abordados</h3>
+                    <p class="text-muted">Conoce el detalle técnico y la ubicación de nuestros últimos esfuerzos documentados.</p>
+                </div>
+                {% for act in actividades_recientes %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm" style="border-radius: 15px; overflow: hidden; transition: transform 0.2s;">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 mb-2">{{ act.ods_principal }}</span>
+                            <h5 class="fw-bold mb-1">{{ act.territorio_ecosistema }}</h5>
+                            <small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i> {{ act.eje_de_accion }}</small>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-0" style="display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;">{{ act.objetivo_tecnico }}</p>
+                        </div>
+                        <div class="card-footer bg-light border-0 d-flex justify-content-between align-items-center p-3">
+                            <span class="badge text-dark bg-white border"><i class="fa-solid fa-signal me-1"></i> Impacto: {{ act.nivel_de_impacto }}</span>
+                            <span class="badge {{ 'bg-success' if act.estado_ejecucion == 'Completado' else 'bg-primary' if act.estado_ejecucion == 'En Curso' else 'bg-secondary' }} rounded-pill px-2">
+                                {{ act.estado_ejecucion }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center text-muted">
+                    <div class="p-5 bg-white rounded shadow-sm border border-dashed">
+                        <i class="fa-solid fa-folder-open fs-1 text-light mb-3"></i>
+                        <p class="mb-0">Aún no hay proyectos públicos registrados para mostrar en el portafolio.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Proyectos Completados -->
+            <div class="row mt-5 pt-4">
+                <div class="col-12 text-center mb-5">
+                    <h3 class="fw-bold"><i class="fa-solid fa-check-double text-success me-2"></i> Proyectos Completados</h3>
+                    <p class="text-muted">Detalle de los esfuerzos finalizados y consolidados exitosamente.</p>
+                </div>
+                {% for act in actividades_completadas %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm" style="border-radius: 15px; overflow: hidden; transition: transform 0.2s;">
+                        <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                            <span class="badge bg-success bg-opacity-10 text-success border border-success rounded-pill px-3 mb-2">{{ act.ods_principal }}</span>
+                            <h5 class="fw-bold mb-1">{{ act.territorio_ecosistema }}</h5>
+                            <small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i> {{ act.eje_de_accion }}</small>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted small mb-0" style="display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;">{{ act.objetivo_tecnico }}</p>
+                        </div>
+                        <div class="card-footer bg-light border-0 d-flex justify-content-between align-items-center p-3">
+                            <span class="badge text-dark bg-white border"><i class="fa-solid fa-signal me-1"></i> Impacto: {{ act.nivel_de_impacto }}</span>
+                            <span class="badge bg-success rounded-pill px-2">Completado</span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="col-12 text-center text-muted mb-5">
+                    <div class="p-5 bg-white rounded shadow-sm border" style="border-style: dashed !important;">
+                        <i class="fa-solid fa-folder-open fs-1 text-light mb-3"></i>
+                        <p class="mb-0">Aún no hay proyectos completados para mostrar.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="row mt-5 pt-4">
+                <div class="col-md-8 offset-md-2 text-center">
+                    <div class="p-5 bg-white rounded-3 shadow-sm border" style="border-top: 5px solid var(--success-green) !important;">
+                        <h4 class="fw-bold"><i class="fa-solid fa-shield-halved text-success me-2"></i> Trazabilidad Forense Garantizada</h4>
+                        <p class="text-muted mb-0">Esta plataforma utiliza un motor inmutable de auditoría para asegurar que cada evidencia de impacto, fotografía o reporte de progreso nunca pueda ser borrado maliciosamente. Cada cambio queda registrado perpetuamente.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer text-center">
+        <div class="container">
+            <p class="text-muted small mb-0">© 2026 Sinergias Earth. Todos los derechos reservados.</p>
+            <div class="mt-2">
+                <a href="https://sinergias.cl" class="text-decoration-none text-muted small me-3">Web Principal</a>
+                <a href="/login" class="text-decoration-none text-muted small">Intranet Socios</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const rawDataText = '{{ datos_graficos_json | safe }}';
+            if (rawDataText && rawDataText !== "null") {
+                const rawData = JSON.parse(rawDataText);
+                
+                const countEjes = {};
+                const countImpacto = {};
+                const countOds = {};
+
+                rawData.forEach(item => {
+                    countEjes[item.eje_de_accion] = (countEjes[item.eje_de_accion] || 0) + 1;
+                    countImpacto[item.nivel_de_impacto] = (countImpacto[item.nivel_de_impacto] || 0) + 1;
+                    
+                    let odsCorto = item.ods_principal.split(' - ')[0];
+                    countOds[odsCorto] = (countOds[odsCorto] || 0) + 1;
+                });
+
+                Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+                Chart.defaults.color = "#475569";
+
+                new Chart(document.getElementById('chartEje'), {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(countEjes),
+                        datasets: [{
+                            data: Object.values(countEjes),
+                            backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#8B5CF6']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+
+                const impactColors = Object.keys(countImpacto).map(key => {
+                    if (key === 'Alto') return '#EF4444';
+                    if (key === 'Medio') return '#F59E0B';
+                    return '#10B981';
+                });
+
+                new Chart(document.getElementById('chartImpacto'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(countImpacto),
+                        datasets: [{
+                            data: Object.values(countImpacto),
+                            backgroundColor: impactColors
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+
+                new Chart(document.getElementById('chartOds'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(countOds),
+                        datasets: [{
+                            label: 'Programas',
+                            data: Object.values(countOds),
+                            backgroundColor: '#3B82F6',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false, 
+                        plugins: { legend: { display: false } }, 
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } 
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel de Actividades ODS - Sinergias Earth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-offwhite: #F8FAFC;
+            --text-dark: #334155;
+            --success-green: #10B981;
+            --info-blue: #3B82F6;
+            --ods-yellow: #F59E0B;
+            --sidebar-bg: #1E293B;
+            --card-bg: #ffffff;
+            --border-color: #E2E8F0;
+        }
+        body { 
+            background-color: var(--bg-offwhite); 
+            color: var(--text-dark);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+        }
+        .main-content {
+            margin-left: 280px;
+            flex-grow: 1;
+            padding: 2rem;
+            width: calc(100% - 280px);
+        }
+        .sidebar .nav-link {
+            color: #CBD5E1;
+            padding: 0.8rem 1.5rem;
+            transition: all 0.3s;
+        }
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            background-color: #0F172A;
+            color: white;
+            border-left: 4px solid var(--success-green);
+        }
+        .card { 
+            background-color: var(--card-bg); 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); 
+        }
+        .kpi-card { border-left: 4px solid var(--info-blue); }
+        .kpi-card.success { border-left-color: var(--success-green); }
+        .kpi-card.warning { border-left-color: var(--ods-yellow); }
+        .table { --bs-table-bg: transparent; --bs-table-color: var(--text-dark); }
+        thead th { background-color: #F1F5F9 !important; color: #475569; font-weight: 600; text-transform: uppercase; font-size: 0.85rem; }
+        
+        .badge.bg-ods { background-color: var(--ods-yellow); color: #fff; }
+        .badge.bg-impacto-alto { background-color: #EF4444; color: #fff; }
+        .badge.bg-impacto-medio { background-color: var(--ods-yellow); color: #fff; }
+        .badge.bg-impacto-bajo { background-color: var(--success-green); color: #fff; }
+        
+        .badge.estado-planificado { background-color: #E2E8F0; color: #475569; }
+        .badge.estado-encurso { background-color: #DBEAFE; color: #1D4ED8; }
+        .badge.estado-completado { background-color: #D1FAE5; color: #065F46; }
+
+        pre.auditoria-detalle { white-space: pre-wrap; font-family: monospace; color: #334155; background-color: #F1F5F9; padding: 15px; border-radius: 8px; border: 1px solid #CBD5E1; margin-top: 10px; margin-bottom: 5px;}
+        
+        .btn-primary { background-color: var(--info-blue); border-color: var(--info-blue); }
+        .btn-success { background-color: var(--success-green); border-color: var(--success-green); }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="bg-white text-center py-3 border-bottom">
+            <img src="/static/images/LogoSinergias.png" alt="Sinergias Earth Logo" style="max-width: 85%; height: auto;">
+        </div>
+        <div class="p-3">
+            <small class="text-uppercase text-muted fw-bold" style="font-size: 0.75rem; letter-spacing: 1px;">Usuario</small>
+            <div class="d-flex align-items-center mt-2 mb-4">
+                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center fw-bold me-2" style="width: 32px; height: 32px;">
+                    {{ rol[0] | capitalize }}
+                </div>
+                <div>
+                    <div class="fw-bold small">{{ rol | capitalize }}</div>
+                </div>
+            </div>
+        </div>
+        <ul class="nav flex-column mb-auto">
+            <li class="nav-item">
+                <a href="/dashboard" class="nav-link active">
+                    <i class="fa-solid fa-chart-pie me-2"></i> Dashboard ODS
+                </a>
+            </li>
+            <li class="nav-item mt-2">
+                <a href="/crear_actividad" class="nav-link">
+                    <i class="fa-solid fa-plus me-2"></i> Nueva Actividad
+                </a>
+            </li>
+            {% if rol == 'administrador' %}
+            <li class="nav-item mt-2">
+                <a href="/exportar_csv" class="nav-link">
+                    <i class="fa-solid fa-file-csv me-2"></i> Exportar Datos
+                </a>
+            </li>
+            <li class="nav-item mt-2">
+                <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#modalAccesos">
+                    <i class="fa-solid fa-users me-2"></i> Logs de Acceso
+                </a>
+            </li>
+            <li class="nav-item mt-2">
+                <a href="/crear_usuario" class="nav-link">
+                    <i class="fa-solid fa-user-plus me-2"></i> Gestión de Usuarios
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+        <div class="p-3 border-top" style="border-color: #334155 !important;">
+            <a href="/logout" class="nav-link text-danger">
+                <i class="fa-solid fa-right-from-bracket me-2"></i> Cerrar Sesión
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="alert alert-warning shadow-sm py-2 fw-bold" role="alert">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i> {{ messages[0] }}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-0">Panel de Actividades y Programas ODS</h2>
+                <p class="text-muted mb-0">Resumen de impacto y sostenibilidad</p>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="row mb-4">
+            <div class="col">
+                <div class="card p-3 kpi-card">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 text-uppercase small fw-bold">Proyectos Activos</h6>
+                            <h3 class="fw-bold mb-0 text-primary">{{ kpis.proyectos_activos }}</h3>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-2 rounded text-primary fs-4">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card p-3 kpi-card" style="border-left-color: #10B981;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 text-uppercase small fw-bold">Completados</h6>
+                            <h3 class="fw-bold mb-0" style="color: #10B981;">{{ kpis.proyectos_completados }}</h3>
+                        </div>
+                        <div class="bg-opacity-10 p-2 rounded fs-4" style="background-color: rgba(16, 185, 129, 0.1); color: #10B981;">
+                            <i class="fa-solid fa-check-double"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card p-3 kpi-card success">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 text-uppercase small fw-bold">ODS Impactados</h6>
+                            <h3 class="fw-bold mb-0 text-success">{{ kpis.ods_impactados }}</h3>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-2 rounded text-success fs-4">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card p-3 kpi-card warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 text-uppercase small fw-bold">Socios Estratégicos</h6>
+                            <h3 class="fw-bold mb-0 text-warning">{{ kpis.socios_estrategicos }}</h3>
+                        </div>
+                        <div class="bg-warning bg-opacity-10 p-2 rounded text-warning fs-4">
+                            <i class="fa-solid fa-handshake"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="card p-3 kpi-card" style="border-left-color: #8B5CF6;">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1 text-uppercase small fw-bold">Presupuesto Ej.</h6>
+                            <h3 class="fw-bold mb-0" style="color: #8B5CF6;">{{ kpis.presupuesto_ejecutado }}</h3>
+                        </div>
+                        <div class="bg-opacity-10 p-2 rounded fs-4" style="background-color: rgba(139, 92, 246, 0.1); color: #8B5CF6;">
+                            <i class="fa-solid fa-sack-dollar"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card h-100 p-3">
+                    <h6 class="fw-bold mb-3 text-center text-muted small text-uppercase">Eje de Acción</h6>
+                    <div style="position: relative; height:220px; width:100%;">
+                        <canvas id="chartEje"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-3">
+                    <h6 class="fw-bold mb-3 text-center text-muted small text-uppercase">Nivel de Impacto</h6>
+                    <div style="position: relative; height:220px; width:100%;">
+                        <canvas id="chartImpacto"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-3">
+                    <h6 class="fw-bold mb-3 text-center text-muted small text-uppercase">Programas por ODS</h6>
+                    <div style="position: relative; height:220px; width:100%;">
+                        <canvas id="chartOds"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Columna Principal: Tabla Actividades -->
+            <div class="col-lg-9">
+                <div class="card mb-4">
+                    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold"><i class="fa-solid fa-table text-primary me-2"></i> Portafolio de Programas</h5>
+                        <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#menuFiltros">
+                            <i class="fa-solid fa-filter me-1"></i> Filtros
+                        </button>
+                    </div>
+                    
+                    <div class="collapse border-bottom bg-light" id="menuFiltros">
+                        <div class="p-3">
+                            <form method="GET" action="/dashboard" class="row g-3 align-items-end">
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-bold mb-1">Eje de Acción</label>
+                                    <select name="eje_de_accion" class="form-select form-select-sm">
+                                        <option value="">(Todos)</option>
+                                        <option value="Ciencia Ciudadana">Ciencia Ciudadana</option>
+                                        <option value="Resiliencia Climática">Resiliencia Climática</option>
+                                        <option value="Jóvenes">Jóvenes</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold mb-1">ODS Principal</label>
+                                    <select name="ods_principal" class="form-select form-select-sm">
+                                        <option value="">(Todos)</option>
+                                        <option value="ODS 1 - Fin de la pobreza">ODS 1 - Fin de la pobreza</option>
+                                        <option value="ODS 2 - Hambre cero">ODS 2 - Hambre cero</option>
+                                        <option value="ODS 3 - Salud y bienestar">ODS 3 - Salud y bienestar</option>
+                                        <option value="ODS 4 - Educación de calidad">ODS 4 - Educación de calidad</option>
+                                        <option value="ODS 5 - Igualdad de género">ODS 5 - Igualdad de género</option>
+                                        <option value="ODS 6 - Agua limpia y saneamiento">ODS 6 - Agua limpia y saneamiento</option>
+                                        <option value="ODS 7 - Energía asequible y no contaminante">ODS 7 - Energía asequible y no contaminante</option>
+                                        <option value="ODS 8 - Trabajo decente y crecimiento económico">ODS 8 - Trabajo decente y crecimiento económico</option>
+                                        <option value="ODS 9 - Industria, innovación e infraestructura">ODS 9 - Industria, innovación e infraestructura</option>
+                                        <option value="ODS 10 - Reducción de las desigualdades">ODS 10 - Reducción de las desigualdades</option>
+                                        <option value="ODS 11 - Ciudades y comunidades sostenibles">ODS 11 - Ciudades y comunidades sostenibles</option>
+                                        <option value="ODS 12 - Producción y consumo responsables">ODS 12 - Producción y consumo responsables</option>
+                                        <option value="ODS 13 - Acción por el clima">ODS 13 - Acción por el clima</option>
+                                        <option value="ODS 14 - Vida submarina">ODS 14 - Vida submarina</option>
+                                        <option value="ODS 15 - Vida de ecosistemas terrestres">ODS 15 - Vida de ecosistemas terrestres</option>
+                                        <option value="ODS 16 - Paz, justicia e instituciones sólidas">ODS 16 - Paz, justicia e instituciones sólidas</option>
+                                        <option value="ODS 17 - Alianzas para lograr los objetivos">ODS 17 - Alianzas para lograr los objetivos</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-bold mb-1">Estado</label>
+                                    <select name="estado_ejecucion" class="form-select form-select-sm">
+                                        <option value="">(Todos)</option>
+                                        <option value="Planificado">Planificado</option>
+                                        <option value="En Curso">En Curso</option>
+                                        <option value="Completado">Completado</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-bold mb-1">Territorio</label>
+                                    <input type="text" name="territorio_ecosistema" class="form-control form-control-sm" placeholder="Ej: Cuenca">
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end mb-1">
+                                    <div class="form-check form-switch mb-1">
+                                        <input class="form-check-input" type="checkbox" role="switch" name="mostrar_ocultos" id="mostrarOcultos" {% if request.args.get('mostrar_ocultos') %}checked{% endif %}>
+                                        <label class="form-check-label small fw-bold text-muted" for="mostrarOcultos">Ver ocultos</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-1">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">Buscar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="px-3">ID</th>
+                                        <th>Programa / Territorio</th>
+                                        <th>Eje de Acción</th>
+                                        <th>ODS</th>
+                                        <th>Impacto</th>
+                                        <th>Estado</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for actividad in actividades %}
+                                    <tr class="{% if actividad.oculto %}opacity-50 bg-light{% endif %}">
+                                        <td class="px-3 fw-bold text-muted">{{ actividad.identificador }}</td>
+                                        <td>
+                                            <div class="fw-bold">{{ actividad.territorio_ecosistema }}</div>
+                                            <small class="text-muted">{{ actividad.fecha.strftime('%d %b %Y') }}</small>
+                                        </td>
+                                        <td>{{ actividad.eje_de_accion }}</td>
+                                        <td><span class="badge bg-ods"><i class="fa-solid fa-leaf me-1"></i>{{ actividad.ods_principal.split(' ')[0] ~ ' ' ~ actividad.ods_principal.split(' ')[1] }}</span></td>
+                                        <td>
+                                            {% if actividad.nivel_de_impacto == 'Alto' %} <span class="badge bg-impacto-alto">Alto</span>
+                                            {% elif actividad.nivel_de_impacto == 'Medio' %} <span class="badge bg-impacto-medio">Medio</span>
+                                            {% else %} <span class="badge bg-impacto-bajo">Bajo</span> {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if actividad.estado_ejecucion == 'Planificado' %} <span class="badge estado-planificado">Planificado</span>
+                                            {% elif actividad.estado_ejecucion == 'En Curso' %} <span class="badge estado-encurso">En Curso</span>
+                                            {% else %} <span class="badge estado-completado"><i class="fa-solid fa-check me-1"></i>Completado</span> {% endif %}
+                                        </td>
+                                        <td class="text-center text-nowrap">
+                                            <button type="button" class="btn btn-sm btn-light border text-primary" data-bs-toggle="modal" data-bs-target="#modalActividad{{ actividad.id }}" title="Ver Detalles"><i class="fa-solid fa-eye"></i></button>
+                                            
+                                            {% if rol == 'administrador' %}
+                                                <button type="button" class="btn btn-sm btn-light border text-warning" data-bs-toggle="modal" data-bs-target="#modalHistorial{{ actividad.id }}" title="Ver Trazabilidad de Impacto"><i class="fa-solid fa-clock-rotate-left"></i></button>
+                                                <form action="/toggle_oculto/{{ actividad.id }}" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-light border {% if actividad.oculto %}text-danger{% else %}text-secondary{% endif %}" title="{% if actividad.oculto %}Restaurar Proyecto{% else %}Ocultar Proyecto{% endif %}">
+                                                        <i class="fa-solid {% if actividad.oculto %}fa-eye-slash{% else %}fa-eye{% endif %}"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                            
+                                            <a href="/editar_actividad/{{ actividad.id }}" class="btn btn-sm btn-light border text-success" title="Editar"><i class="fa-solid fa-pen-to-square"></i></a>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr><td colspan="7" class="text-center py-5 text-muted">No hay programas registrados.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Lateral: Últimas Actividades -->
+            <div class="col-lg-3">
+                <div class="card mb-4 h-100">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h6 class="mb-0 fw-bold"><i class="fa-solid fa-bolt text-warning me-2"></i> Últimas Actividades</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for aud, usu in ultimas_actividades %}
+                            <div class="list-group-item px-3 py-3 border-bottom">
+                                <div class="d-flex w-100 justify-content-between mb-1">
+                                    <small class="fw-bold text-primary">@{{ usu.username }}</small>
+                                    <small class="text-muted" style="font-size: 0.7rem;">{{ aud.fecha.strftime('%d/%m %H:%M') }}</small>
+                                </div>
+                                <p class="mb-1 small">
+                                    {% if 'Creación' in aud.accion %}
+                                        <span class="badge bg-success me-1">Nuevo</span>
+                                    {% elif 'Modificación' in aud.accion or 'Estado' in aud.accion %}
+                                        <span class="badge bg-info text-dark me-1">Edición</span>
+                                    {% endif %}
+                                    {{ aud.accion }}
+                                </p>
+                                {% if 'ID_REF' in aud.detalle %}
+                                    {% set id_ref = aud.detalle.split('\n')[0].replace('ID_REF:', '') %}
+                                    <small class="text-muted" style="font-size: 0.75rem;">Ref: <span class="fw-bold">{{ id_ref }}</span></small>
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            <div class="p-4 text-center text-muted small">No hay actividades recientes.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </div>
+
+
+    </div> 
+    
+    {% if rol == 'administrador' %}
+    <div class="modal fade" id="modalAccesos" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-users text-primary me-2"></i> Logs de Acceso</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <table class="table table-sm table-striped mb-0 small">
+                        <thead><tr><th class="px-3">Fecha</th><th>Usuario</th><th>Evento</th></tr></thead>
+                        <tbody>
+                            {% for aud, usu in accesos %}
+                                <tr>
+                                    <td class="px-3 text-muted">{{ aud.fecha.strftime('%d/%m %H:%M') }}</td>
+                                    <td class="fw-bold">@{{ usu.username }}</td>
+                                    <td>
+                                        {% if aud.accion == 'Inicio de Sesión' %} <span class="badge bg-success">Entrada</span>
+                                        {% else %} <span class="badge bg-secondary">Salida</span> {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% for actividad in actividades %}
+        <!-- Modal Detalle Actividad -->
+        <div class="modal fade" id="modalActividad{{ actividad.id }}" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold"><i class="fa-solid fa-leaf text-success me-2"></i> {{ actividad.identificador }} - {{ actividad.territorio_ecosistema }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4 bg-light">
+                        <div class="row mb-3">
+                            <div class="col-md-4"><small class="text-muted d-block fw-bold mb-1">Eje de Acción</small><div class="fw-bold">{{ actividad.eje_de_accion }}</div></div>
+                            <div class="col-md-4"><small class="text-muted d-block fw-bold mb-1">ODS Principal</small><div class="fw-bold text-primary">{{ actividad.ods_principal }}</div></div>
+                            <div class="col-md-4"><small class="text-muted d-block fw-bold mb-1">Estado</small><div class="fw-bold">{{ actividad.estado_ejecucion }}</div></div>
+                        </div>
+                        <div class="card border-0 shadow-sm mb-3">
+                            <div class="card-body">
+                                <h6 class="fw-bold text-primary mb-2"><i class="fa-solid fa-bullseye me-1"></i> Objetivo Técnico</h6>
+                                <p class="mb-0 text-muted" style="white-space: pre-wrap;">{{ actividad.objetivo_tecnico }}</p>
+                            </div>
+                        </div>
+                        <div class="card border-0 shadow-sm mb-3">
+                            <div class="card-body">
+                                <h6 class="fw-bold text-success mb-2"><i class="fa-solid fa-list-check me-1"></i> Plan de Acción</h6>
+                                <p class="mb-0 text-muted" style="white-space: pre-wrap;">{{ actividad.plan_de_accion }}</p>
+                            </div>
+                        </div>
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body py-2">
+                                <span class="fw-bold text-muted small me-2"><i class="fa-solid fa-paperclip me-1"></i> Evidencia Adjunta:</span> 
+                                {% if actividad.evidencia %}
+                                    {% if "Archivo:" in actividad.evidencia or actividad.evidencia.endswith(('.png','.jpg','.pdf','.txt','.csv')) %}
+                                        <a href="/static/uploads/{{ actividad.evidencia.split('Archivo: ')[-1].strip() }}" target="_blank" class="btn btn-sm btn-outline-primary ms-2">
+                                            <i class="fa-solid fa-download me-1"></i> Descargar Documento
+                                        </a>
+                                    {% else %}
+                                        <span class="ms-1 text-dark">{{ actividad.evidencia }}</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="ms-1 text-muted fst-italic">Sin evidencia asociada</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if rol == 'administrador' %}
+        <!-- Modal Trazabilidad -->
+        <div class="modal fade" id="modalHistorial{{ actividad.id }}" tabindex="-1">
+            <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header border-bottom">
+                        <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-clock-rotate-left text-warning me-2"></i> Trazabilidad Forense de Sostenibilidad: {{ actividad.identificador }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-0 bg-light">
+                        <table class="table mb-0 bg-white">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="px-4 py-3 border-bottom-0">Fecha y Hora</th>
+                                    <th class="py-3 border-bottom-0">Usuario</th>
+                                    <th class="py-3 border-bottom-0">Acción Registrada</th>
+                                    <th class="py-3 border-bottom-0">Desglose Técnico</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for aud, usu in auditorias %}
+                                    {% if (actividad.identificador in aud.detalle) or ("ID_REF:" ~ actividad.identificador in aud.detalle) %}
+                                    <tr>
+                                        <td class="px-4 py-3 text-muted align-middle border-bottom">{{ aud.fecha.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                                        <td class="fw-bold align-middle border-bottom text-primary">@{{ usu.username }}</td>
+                                        <td class="align-middle border-bottom">
+                                            {% if aud.accion == 'Creación de Actividad ODS' %}
+                                                <span class="badge bg-success px-2 py-1"><i class="fa-solid fa-star me-1"></i> Registro Inicial</span>
+                                            {% elif 'Estado:' in aud.accion %}
+                                                <span class="badge bg-warning text-dark px-2 py-1 fw-bold"><i class="fa-solid fa-arrows-rotate me-1"></i> {{ aud.accion }}</span>
+                                            {% else %}
+                                                <span class="badge bg-light border text-dark px-2 py-1"><i class="fa-solid fa-pen me-1"></i> {{ aud.accion }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3 border-bottom">
+                                            <button class="btn btn-sm btn-outline-secondary fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAudit{{ aud.id }}">
+                                                <i class="fa-solid fa-magnifying-glass me-1"></i> Ver Detalles
+                                            </button>
+                                            <div class="collapse w-100 mt-2" id="collapseAudit{{ aud.id }}">
+                                                <pre class="auditoria-detalle shadow-sm">{{ aud.detalle.replace('ID_REF:' ~ actividad.identificador ~ '\n', '') }}</pre>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endfor %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            document.querySelectorAll('pre.auditoria-detalle').forEach(pre => {
+                const text = pre.textContent;
+                const regex = /\d{14}_[a-zA-Z0-9_\-\.]+\.[a-zA-Z]{2,4}/g;
+                const matches = text.match(regex);
+                if (matches) {
+                    const uniqueFiles = [...new Set(matches)];
+                    const divContenedor = document.createElement('div');
+                    divContenedor.className = 'mt-2 d-flex gap-2 flex-wrap p-2 rounded bg-white border';
+                    const titulo = document.createElement('div');
+                    titulo.className = 'w-100 text-muted small fw-bold mb-1';
+                    titulo.innerHTML = '<i class="fa-solid fa-clock-history me-1"></i> Evidencias históricas disponibles (Inmutabilidad):';
+                    divContenedor.appendChild(titulo);
+                    uniqueFiles.forEach(file => {
+                        const link = document.createElement('a');
+                        link.href = "/static/uploads/" + file;
+                        link.target = "_blank";
+                        link.className = "btn btn-sm btn-outline-primary fw-bold py-1 px-2 text-nowrap";
+                        const nombreLimpio = file.substring(15);
+                        link.innerHTML = `<i class="fa-solid fa-file-arrow-down me-1"></i> Recuperar: ${nombreLimpio}`;
+                        divContenedor.appendChild(link);
+                    });
+                    pre.after(divContenedor);
+                }
+            });
+
+            // --- Lógica de Gráficos (Chart.js) ---
+            const rawDataText = '{{ datos_graficos_json | safe }}';
+            if (rawDataText && rawDataText !== "null") {
+                const rawData = JSON.parse(rawDataText);
+                
+                const countEjes = {};
+                const countImpacto = {};
+                const countOds = {};
+
+                rawData.forEach(item => {
+                    countEjes[item.eje_de_accion] = (countEjes[item.eje_de_accion] || 0) + 1;
+                    countImpacto[item.nivel_de_impacto] = (countImpacto[item.nivel_de_impacto] || 0) + 1;
+                    
+                    let odsCorto = item.ods_principal.split(' - ')[0];
+                    countOds[odsCorto] = (countOds[odsCorto] || 0) + 1;
+                });
+
+                Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+                Chart.defaults.color = "#475569";
+
+                new Chart(document.getElementById('chartEje'), {
+                    type: 'pie',
+                    data: {
+                        labels: Object.keys(countEjes),
+                        datasets: [{
+                            data: Object.values(countEjes),
+                            backgroundColor: ['#10B981', '#3B82F6', '#F59E0B', '#8B5CF6']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+
+                // Ordenar colores por impacto: Alto (Rojo), Medio (Amarillo), Bajo (Verde)
+                const impactColors = Object.keys(countImpacto).map(key => {
+                    if (key === 'Alto') return '#EF4444';
+                    if (key === 'Medio') return '#F59E0B';
+                    return '#10B981';
+                });
+
+                new Chart(document.getElementById('chartImpacto'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(countImpacto),
+                        datasets: [{
+                            data: Object.values(countImpacto),
+                            backgroundColor: impactColors
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+
+                new Chart(document.getElementById('chartOds'), {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(countOds),
+                        datasets: [{
+                            label: 'Programas',
+                            data: Object.values(countOds),
+                            backgroundColor: '#3B82F6',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: { 
+                        responsive: true, 
+                        maintainAspectRatio: false, 
+                        plugins: { legend: { display: false } }, 
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } 
+                    }
+                });
+            }
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>

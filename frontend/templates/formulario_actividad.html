@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ accion }} Actividad ODS - Sinergias Earth</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-offwhite: #F8FAFC;
+            --text-dark: #334155;
+            --success-green: #10B981;
+            --info-blue: #3B82F6;
+            --ods-yellow: #F59E0B;
+            --card-bg: #ffffff;
+            --border-color: #E2E8F0;
+        }
+        body { background-color: var(--bg-offwhite); color: var(--text-dark); font-family: 'Inter', system-ui, sans-serif; }
+        .card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; }
+        .form-control, .form-select { border-color: #CBD5E1; color: var(--text-dark); }
+        .form-control:focus, .form-select:focus { box-shadow: 0 0 0 0.25rem rgba(59, 130, 246, 0.25); border-color: var(--info-blue); }
+        
+        .input-bloqueado {
+            background-color: #F1F5F9 !important;
+            border-color: #CBD5E1 !important;
+            color: #94A3B8 !important;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .navbar { background-color: #ffffff; border-bottom: 1px solid var(--border-color); }
+        .btn-primary { background-color: var(--info-blue); border-color: var(--info-blue); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar mb-4 py-3 shadow-sm">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span class="navbar-brand mb-0">
+                <img src="/static/images/LogoSinergias.png" alt="Sinergias Earth Logo" height="50">
+            </span>
+            <a href="/dashboard" class="btn btn-outline-secondary btn-sm fw-bold">
+                <i class="fa-solid fa-arrow-left me-1"></i> Volver al Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 900px; margin-bottom: 50px;">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="fw-bold mb-4 border-bottom pb-3 text-dark">{{ accion }} Actividad/Programa ODS</h4>
+            
+            <form method="POST" enctype="multipart/form-data">
+                
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold"><i class="fa-solid fa-lock me-1"></i> Identificador (Autogenerado)</label>
+                        <input type="text" name="identificador" class="form-control input-bloqueado fw-bold text-center fs-5" 
+                               value="{{ actividad.identificador if actividad else 'Generado al guardar' }}" readonly tabindex="-1">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-muted small fw-bold">Territorio o Ecosistema</label>
+                        <input type="text" name="territorio_ecosistema" class="form-control" placeholder="Ej: Carretera Austral, Cuenca Río..." value="{{ actividad.territorio_ecosistema if actividad else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small fw-bold">ODS Principal</label>
+                        <select name="ods_principal" class="form-select" required>
+                            <option value="ODS 1 - Fin de la pobreza" {% if actividad and actividad.ods_principal == 'ODS 1 - Fin de la pobreza' %}selected{% endif %}>ODS 1 - Fin de la pobreza</option>
+                            <option value="ODS 2 - Hambre cero" {% if actividad and actividad.ods_principal == 'ODS 2 - Hambre cero' %}selected{% endif %}>ODS 2 - Hambre cero</option>
+                            <option value="ODS 3 - Salud y bienestar" {% if actividad and actividad.ods_principal == 'ODS 3 - Salud y bienestar' %}selected{% endif %}>ODS 3 - Salud y bienestar</option>
+                            <option value="ODS 4 - Educación de calidad" {% if actividad and actividad.ods_principal == 'ODS 4 - Educación de calidad' %}selected{% endif %}>ODS 4 - Educación de calidad</option>
+                            <option value="ODS 5 - Igualdad de género" {% if actividad and actividad.ods_principal == 'ODS 5 - Igualdad de género' %}selected{% endif %}>ODS 5 - Igualdad de género</option>
+                            <option value="ODS 6 - Agua limpia y saneamiento" {% if actividad and actividad.ods_principal == 'ODS 6 - Agua limpia y saneamiento' %}selected{% endif %}>ODS 6 - Agua limpia y saneamiento</option>
+                            <option value="ODS 7 - Energía asequible y no contaminante" {% if actividad and actividad.ods_principal == 'ODS 7 - Energía asequible y no contaminante' %}selected{% endif %}>ODS 7 - Energía asequible y no contaminante</option>
+                            <option value="ODS 8 - Trabajo decente y crecimiento económico" {% if actividad and actividad.ods_principal == 'ODS 8 - Trabajo decente y crecimiento económico' %}selected{% endif %}>ODS 8 - Trabajo decente y crecimiento económico</option>
+                            <option value="ODS 9 - Industria, innovación e infraestructura" {% if actividad and actividad.ods_principal == 'ODS 9 - Industria, innovación e infraestructura' %}selected{% endif %}>ODS 9 - Industria, innovación e infraestructura</option>
+                            <option value="ODS 10 - Reducción de las desigualdades" {% if actividad and actividad.ods_principal == 'ODS 10 - Reducción de las desigualdades' %}selected{% endif %}>ODS 10 - Reducción de las desigualdades</option>
+                            <option value="ODS 11 - Ciudades y comunidades sostenibles" {% if actividad and actividad.ods_principal == 'ODS 11 - Ciudades y comunidades sostenibles' %}selected{% endif %}>ODS 11 - Ciudades y comunidades sostenibles</option>
+                            <option value="ODS 12 - Producción y consumo responsables" {% if actividad and actividad.ods_principal == 'ODS 12 - Producción y consumo responsables' %}selected{% endif %}>ODS 12 - Producción y consumo responsables</option>
+                            <option value="ODS 13 - Acción por el clima" {% if actividad and actividad.ods_principal == 'ODS 13 - Acción por el clima' %}selected{% endif %}>ODS 13 - Acción por el clima</option>
+                            <option value="ODS 14 - Vida submarina" {% if actividad and actividad.ods_principal == 'ODS 14 - Vida submarina' %}selected{% endif %}>ODS 14 - Vida submarina</option>
+                            <option value="ODS 15 - Vida de ecosistemas terrestres" {% if actividad and actividad.ods_principal == 'ODS 15 - Vida de ecosistemas terrestres' %}selected{% endif %}>ODS 15 - Vida de ecosistemas terrestres</option>
+                            <option value="ODS 16 - Paz, justicia e instituciones sólidas" {% if actividad and actividad.ods_principal == 'ODS 16 - Paz, justicia e instituciones sólidas' %}selected{% endif %}>ODS 16 - Paz, justicia e instituciones sólidas</option>
+                            <option value="ODS 17 - Alianzas para lograr los objetivos" {% if actividad and actividad.ods_principal == 'ODS 17 - Alianzas para lograr los objetivos' %}selected{% endif %}>ODS 17 - Alianzas para lograr los objetivos</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small fw-bold">Eje de Acción</label>
+                        <select name="eje_de_accion" class="form-select" required>
+                            <option value="Ciencia Ciudadana" {% if actividad and actividad.eje_de_accion == 'Ciencia Ciudadana' %}selected{% endif %}>Ciencia Ciudadana</option>
+                            <option value="Resiliencia Climática" {% if actividad and actividad.eje_de_accion == 'Resiliencia Climática' %}selected{% endif %}>Resiliencia Climática</option>
+                            <option value="Jóvenes" {% if actividad and actividad.eje_de_accion == 'Jóvenes' %}selected{% endif %}>Jóvenes</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small fw-bold">Nivel de Impacto</label>
+                        <select name="nivel_de_impacto" class="form-select">
+                            <option value="Alto" {% if actividad and actividad.nivel_de_impacto == 'Alto' %}selected{% endif %}>Alto</option>
+                            <option value="Medio" {% if actividad and actividad.nivel_de_impacto == 'Medio' %}selected{% endif %}>Medio</option>
+                            <option value="Bajo" {% if actividad and actividad.nivel_de_impacto == 'Bajo' %}selected{% endif %}>Bajo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-muted small fw-bold">Estado Ejecución</label>
+                        <select name="estado_ejecucion" class="form-select">
+                            <option value="Planificado" {% if actividad and actividad.estado_ejecucion == 'Planificado' %}selected{% endif %}>Planificado</option>
+                            <option value="En Curso" {% if actividad and actividad.estado_ejecucion == 'En Curso' %}selected{% endif %}>En Curso</option>
+                            <option value="Completado" {% if actividad and actividad.estado_ejecucion == 'Completado' %}selected{% endif %}>Completado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-4 p-3 bg-light border rounded">
+                    <label class="form-label fw-bold text-dark mb-3"><i class="fa-solid fa-paperclip me-2 text-primary"></i>Evidencia del Impacto</label>
+                    <div class="row">
+                        <div class="col-md-7">
+                            <label class="text-muted small fw-bold">URL o Enlace (Fotos, PDFs)</label>
+                            <input type="text" name="evidencia_texto" class="form-control form-control-sm" placeholder="Ej: https://drive.google.com/..." value="{{ actividad.evidencia if actividad else '' }}">
+                        </div>
+                        <div class="col-md-5 mt-3 mt-md-0">
+                            <label class="text-muted small fw-bold">Opcional: Adjuntar Archivo</label>
+                            <input type="file" name="evidencia_archivo" class="form-control form-control-sm">
+                            
+                            {% if accion == 'Editar' and actividad.evidencia %}
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="eliminar_evidencia" id="eliminar_evidencia">
+                                <label class="form-check-label text-danger small fw-bold" for="eliminar_evidencia">
+                                    <i class="fa-solid fa-trash me-1"></i> Desvincular evidencia actual
+                                </label>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-muted small fw-bold">Objetivo Técnico</label>
+                    <textarea name="objetivo_tecnico" class="form-control" rows="4" required placeholder="Describe los objetivos y métricas...">{{ actividad.objetivo_tecnico if actividad else '' }}</textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-muted small fw-bold">Plan de Acción</label>
+                    <textarea name="plan_de_accion" class="form-control" rows="3" required placeholder="Pasos para ejecutar la actividad...">{{ actividad.plan_de_accion if actividad else '' }}</textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 border-top pt-4">
+                    <a href="/dashboard" class="btn btn-outline-secondary px-4 fw-bold">Cancelar</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-bold">Guardar Programa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
